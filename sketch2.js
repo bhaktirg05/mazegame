@@ -14,7 +14,7 @@ const createWorld = function () {
             TITLE: "Maze",
             FPS: 60,
         },
-        map: { ROWS: 15, COLS: 15, gap: 50 },
+        map: { ROWS: 30, COLS: 30, gap: 50 },
     };
 };
 
@@ -31,7 +31,6 @@ const setup = function () {
         world.map.walls,
         copy(world.map.grid),
     );
-    console.table(world.maze);
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(world.screen.WIDTH, world.screen.HEIGHT, world.screen.TITLE);

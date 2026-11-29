@@ -1,5 +1,6 @@
 // const sketch = require("./sketch");
-const sketch = require("./sketch2");
+// const sketch = require("./sketch2");
+const sketch = require("./sketch3");
 
 const loop = function (world) {
     while (sketch.running()) {

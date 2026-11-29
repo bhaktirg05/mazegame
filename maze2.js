@@ -198,25 +198,20 @@ const isBlock = function (walls, i, j, length, path) {
     return false;
 };
 
-// const chooseColor = function (walls, i, j, length, path) {
-//     return isBlock(walls, i, j, length, path) ? r.BLACK : r.WHITE;
-// };
-
-const chooseColor = function (maze, i, j) {
-    return maze[i][j] === 0 ? r.WHITE : r.BLACK;
-};
-
 const generateMaze = function (path, blocks, grid) {
     for (let y = 0; y < grid.length; y++) {
         for (let x = 0; x < grid.at(0).length; x++) {
-            grid[y][x] = isBlock(blocks, y, x, grid.at(0).length - 1, path)
-                ? 1
-                : 0;
+            const len = grid.at(0).length - 1;
+            grid[y][x] = isBlock(blocks, y, x, len, path) ? 1 : 0;
         }
     }
     return grid;
 };
+
 // (isCellAtEdge(i, j, length) && !isInclude(path, i, j)) ||
+const chooseColor = function (maze, i, j) {
+    return maze[i][j] === 0 ? r.WHITE : r.BLACK;
+};
 
 function getObject(row, col, map) {
     const x = map.gap + col * map.size;
