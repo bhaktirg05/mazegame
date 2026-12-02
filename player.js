@@ -8,7 +8,8 @@ const getPlayer = function (maze) {
             width: maze.size,
             height: maze.size,
         },
-        color: r.YELLOW,
+        color: r.MAGENTA,
+        grid: { y: maze.maze.start.y, x: maze.maze.start.x - 1 },
     };
 };
 

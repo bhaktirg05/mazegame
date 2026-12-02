@@ -1,3 +1,5 @@
+const math = require("./math");
+
 const copy = function (map) {
     const grid = [];
     for (const arr of map) {
@@ -24,7 +26,15 @@ const printTable = function (arr, map) {
     console.table(map);
 };
 
+const isPresent = function (value, path) {
+    for (const index of path) {
+        if (math.isEqual(value, index)) return true;
+    }
+    return false;
+};
+
 module.exports = {
     copy,
     printTable,
+    isPresent,
 };

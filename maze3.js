@@ -7,8 +7,9 @@ const generateMap = function (rows, cols) {
     for (let y = 0; y < rows; y++) {
         const row = [];
         for (let x = 0; x < cols; x++) {
-            const value = y % 2 === 1 && x % 2 === 1 ? 0 : 2;
-            row.push(value);
+            // const value = y % 2 === 1 && x % 2 === 1 ? 0 : 2;
+            // row.push(value);
+            row.push(0);
         }
         map.push(row);
     }
@@ -16,12 +17,26 @@ const generateMap = function (rows, cols) {
     return map;
 };
 
+// const getUnVisitedCells = function (map) {
+//     const unvisited = [];
+
+//     for (let y = 0; y < map.length; y++) {
+//         for (let x = 0; x < map.at(0).length; x++) {
+//             if (map[y][x] === 0) {
+//                 unvisited.push({ y, x });
+//             }
+//         }
+//     }
+
+//     return unvisited;
+// };
+
 const getUnVisitedCells = function (map) {
     const unvisited = [];
 
     for (let y = 0; y < map.length; y++) {
         for (let x = 0; x < map.at(0).length; x++) {
-            if (map[y][x] === 0) {
+            if (y % 2 === 1 && x % 2 === 1) {
                 unvisited.push({ y, x });
             }
         }
@@ -151,7 +166,7 @@ const generateMaze = function (map) {
 };
 
 const chooseColor = function (maze, i, j) {
-    return maze[i][j] === 1 ? r.WHITE : r.BLACK;
+    return maze[i][j] === 1 ? r.WHITE : r.DARKPURPLE;
 };
 
 function getObject(row, col, map) {
