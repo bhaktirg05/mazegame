@@ -1,6 +1,8 @@
 const r = require("raylib");
 
-const getPlayer = function (maze) {
+const createPlayer = function () {};
+
+const getPlayer = (maze) => {
     return {
         rec: {
             x: maze.gap - maze.size,
@@ -13,13 +15,44 @@ const getPlayer = function (maze) {
     };
 };
 
-const drawPlayer = function (player) {
+const drawPlayer = (player) => {
     r.DrawRectangleRec(player.rec, player.color);
 };
 
-const update = function (player) {};
+const moveLeft = ({ rec, grid }, { maze, size }) => {
+    if (maze.mazeMap[grid.y][grid.x - 1] === 1) {
+        rec.x -= size;
+        grid.x -= 1;
+    }
+};
+
+const moveRight = ({ rec, grid }, { maze, size }) => {
+    if (maze.mazeMap[grid.y][grid.x + 1] === 1) {
+        rec.x += size;
+        grid.x += 1;
+    }
+};
+
+const moveDownwards = ({ rec, grid }, { maze, size }) => {
+    if (grid.y + 1 >= maze.mazeMap.length) return;
+    if (maze.mazeMap[grid.y + 1][grid.x] === 1) {
+        rec.y += size;
+        grid.y += 1;
+    }
+};
+
+const moveUpwards = ({ rec, grid }, { maze, size }) => {
+    if (maze.mazeMap[grid.y - 1][grid.x] === 1) {
+        rec.y -= size;
+        grid.y -= 1;
+    }
+};
 
 module.exports = {
     getPlayer,
     drawPlayer,
+    moveUpwards,
+    moveDownwards,
+    moveRight,
+    moveLeft,
 };

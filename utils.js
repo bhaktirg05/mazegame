@@ -14,16 +14,16 @@ const printTable = function (arr, map) {
         for (const { y, x } of arr) {
             map[y][x] = 1;
         }
-        console.table(map);
+        // console.table(map);
         return;
     }
-    console.log("No");
+    // console.log("No");
     for (const key of arr) {
         for (const { y, x } of key) {
             map[y][x] = 1;
         }
     }
-    console.table(map);
+    // console.table(map);
 };
 
 const isPresent = function (value, path) {
