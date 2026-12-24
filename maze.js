@@ -1,14 +1,10 @@
 const r = require("raylib");
 const m = require("./math");
 
-const generateMap = (rows, cols) => {
+const generateMap = function (rows, cols) {
     const map = [];
-
-    for (let y = 0; y < rows; y++) {
-        const row = [];
-        for (let x = 0; x < cols; x++) {
-            row.push(0);
-        }
+    for (let x = 0; x < rows; x++) {
+        const row = new Array(cols).fill(0);
         map.push(row);
     }
 
@@ -17,32 +13,24 @@ const generateMap = (rows, cols) => {
 
 const getColumnVisitedPoints = (map, col) => {
     const visited = [];
-    //receives an array
-
-    // const visited = map.map((array, row) => array.filter((ele) => ele === 1));
 
     for (let y = 0; y < map.length; y++) {
         if (map[y][col] === 1) {
             visited.push({ y, x: col });
         }
     }
-
-    console.log({ visited });
-
     return visited;
 };
 
 const getStartAndEndPoint = (map) => {
-    let randomStart = randomFromData(getColumnVisitedPoints(map, 1));
+    const randomStart = randomFromData(getColumnVisitedPoints(map, 1));
     randomStart.x -= 1;
     map[randomStart.y][randomStart.x] = 1;
 
-    const endColOffset1 = map.length % 2 === 0 ? 1 : 2;
-    const endColOffset2 = map.length % 2 === 0 ? 0 : 1;
-    let randomEnd = randomFromData(
-        getColumnVisitedPoints(map, map.length - endColOffset1),
+    const randomEnd = randomFromData(
+        getColumnVisitedPoints(map, map.length - 2),
     );
-    randomEnd.x += endColOffset2;
+    randomEnd.x += 1;
     map[randomEnd.y][randomEnd.x] = 1;
 
     return { randomStart, randomEnd };
@@ -59,35 +47,24 @@ const neighbours = (point, max) => {
 
     return {
         left: function () {
-            return x - 2 < 0 ? { y: -1, x: -1 } : { y, x: x - 2 };
+            return x - 2 < 0 ? {} : { y, x: x - 2 };
         },
         right: function () {
-            return x + 2 > max ? { y: -1, x: -1 } : { y, x: x + 2 };
+            return x + 2 > max ? {} : { y, x: x + 2 };
         },
         up: function () {
-            return y - 2 < 0 ? { y: -1, x: -1 } : { y: y - 2, x };
+            return y - 2 < 0 ? {} : { y: y - 2, x };
         },
         down: function () {
-            return y + 2 > max ? { y: -1, x: -1 } : { y: y + 2, x };
+            return y + 2 > max ? {} : { y: y + 2, x };
         },
     };
 };
 
-const getNeighbors = ({ y, x }, arr) => {
+const getNeighbors = ({ y, x }, maxLength) => {
     const neighborPoints = [];
-    // const rowStart = Math.max(1, y - 2);
-    // const rowEnd = Math.min(y + 2, arr.length - 1);
-    // const colStart = Math.max(1, x - 2);
-    // const colEnd = Math.min(x + 2, arr.length - 1);
 
-    // for (let row = rowStart; row <= rowEnd; row += 2) {
-    //     if (row !== y) neighborPoints.push({ y: row, x });
-    // }
-
-    // for (let col = colStart; col <= colEnd; col += 2) {
-    //     if (col !== x) neighborPoints.push({ y, x: col });
-    // }
-    const getNeighb = neighbours({ y, x }, arr.length - 1);
+    const getNeighb = neighbours({ y, x }, maxLength);
     neighborPoints.push(getNeighb.left());
     neighborPoints.push(getNeighb.right());
     neighborPoints.push(getNeighb.down());
@@ -96,27 +73,16 @@ const getNeighbors = ({ y, x }, arr) => {
     return neighborPoints;
 };
 
-// const isUnvisited =
-
-const filterNeighbor = (neighbours, arr) => {
-    // const filteredNeighbors = [];
-
+const filterNeighbor = (neighbours, map) => {
     const filteredNeighbors = neighbours.filter(({ y, x }) => {
-        return y !== -1 && arr[y][x] === 0;
+        return y !== undefined && map[y][x] === 0;
     });
-
-    // for (const { y, x } of neighbours) {
-    //     if (arr[y][x] === 0) {
-    //         filteredNeighbors.push({ y, x });
-    //     }
-    // }
 
     return filteredNeighbors;
 };
 
-const getFilteredNeighbours = (arr, map) => {
-    const neighbors = getNeighbors(arr, map);
-
+const getFilteredNeighbours = (point, map) => {
+    const neighbors = getNeighbors(point, map.length - 1);
     return filterNeighbor(neighbors, map);
 };
 
@@ -125,7 +91,7 @@ const backtrack = (neighbours, stack, map) => {
         stack.pop();
 
         if (stack.length === 0) {
-            return -1;
+            return [];
         }
 
         neighbours = getFilteredNeighbours(stack.at(-1), map);
@@ -134,46 +100,69 @@ const backtrack = (neighbours, stack, map) => {
     return neighbours;
 };
 
-const generateMaze = (map) => {
-    const newMap = [...map];
+const getMidpoint = function (point1, point2) {
+    const y = (point1.y + point2.y) / 2;
+    const x = (point1.x + point2.x) / 2;
+    return { y, x };
+};
+
+const getUnvisitedCell = function (map) {
     const randomY = r.GetRandomValue(1, map.length - 1);
     const randomX = r.GetRandomValue(1, map.length - 1);
     const y = randomY % 2 === 0 ? randomY - 1 : randomY;
     const x = randomX % 2 === 0 ? randomX - 1 : randomX;
+    return { y, x };
+};
+
+const getAvailableNeighbours = function (stack, newMap) {
+    let neighbours = getFilteredNeighbours(stack.at(-1), newMap);
+
+    if (neighbours.length === 0) {
+        neighbours = backtrack(neighbours, stack, newMap);
+    }
+    return neighbours;
+};
+
+const moveToNextCell = function (availableNeighbours, newMap, stack) {
+    const nextNeighbour = randomFromData(availableNeighbours);
+    newMap[nextNeighbour.y][nextNeighbour.x] = 1;
+
+    const midPoint = getMidpoint(stack.at(-1), nextNeighbour);
+    newMap[midPoint.y][midPoint.x] = 1;
+
+    stack.push(nextNeighbour);
+};
+
+const generateMazePath = function (map) {
+    const newMap = map.map((row) => [...row]);
+
     const stack = [];
+    const { y, x } = getUnvisitedCell(newMap);
 
     newMap[y][x] = 1;
     stack.push({ y, x });
 
     while (stack.length !== 0) {
-        let neighbors = getFilteredNeighbours(stack.at(-1), newMap);
+        let availableNeighbours = getAvailableNeighbours(stack, newMap);
 
-        if (neighbors.length === 0) {
-            neighbors = backtrack(neighbors, stack, newMap);
-        }
-
-        if (neighbors === -1) {
+        if (availableNeighbours.length === 0) {
             break;
         }
 
-        const randomNeighbour = randomFromData(neighbors);
-        newMap[randomNeighbour.y][randomNeighbour.x] = 1;
-
-        const prevX = stack.at(-1).x;
-        const prevY = stack.at(-1).y;
-        const newY = (prevY + randomNeighbour.y) / 2;
-        const newX = (prevX + randomNeighbour.x) / 2;
-        newMap[newY][newX] = 1;
-
-        stack.push(randomNeighbour);
+        moveToNextCell(availableNeighbours, newMap, stack);
     }
 
-    const { randomStart, randomEnd } = getStartAndEndPoint(newMap);
+    return newMap;
+};
+
+const generateMaze = (map) => {
+    const mazeMap = generateMazePath(map);
+    const { randomStart, randomEnd } = getStartAndEndPoint(mazeMap);
 
     return {
-        mazeMap: newMap,
-        start: { y: randomStart.y, x: randomStart.x },
-        end: { y: randomEnd.y, x: randomEnd.x },
+        mazeMap,
+        start: randomStart,
+        end: randomEnd,
     };
 };
 
@@ -190,37 +179,10 @@ const getObject = (row, col, map) => {
     return { rec: { x, y, width: size, height: size }, color };
 };
 
-// const drawOuterRec = (map) => {
-//     const rec = {
-//         x: map.gap - map.thickness,
-//         y: map.gap - map.thickness,
-//         width: map.size * map.ROWS + map.thickness * 2,
-//         height: map.size * map.COLS + map.thickness * 2,
-//     };
-
-//     r.DrawRectangleLinesEx(rec, map.thickness, r.BLACK);
-// };
-
-// const drawStartEndBlock = (map, y, x, obj) => {
-//     if (x === 0 && map.maze.mazeMap[y][x] === 1) {
-//         obj.rec.x -= map.thickness;
-//         r.DrawRectangleRec(obj.rec, obj.color);
-//     }
-
-//     if (m.isEqual({ y, x }, { y: map.maze.end.y, x: map.maze.end.x })) {
-//         obj.rec.x += map.thickness;
-//         r.DrawRectangleRec(obj.rec, obj.color);
-//     }
-// };
-
 const drawMaze = (map) => {
-    // drawOuterRec(map);
-
     for (let y = 0; y < map.ROWS; y++) {
         for (let x = 0; x < map.COLS; x++) {
             const obj = getObject(y, x, map);
-
-            // drawStartEndBlock(map, y, x, obj);
             r.DrawRectangleRec(obj.rec, obj.color);
         }
     }

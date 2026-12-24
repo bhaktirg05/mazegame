@@ -1,6 +1,6 @@
 const r = require("raylib");
 const maze = require("./maze");
-const p = require("./player");
+const { createPlayer } = require("./player");
 const math = require("./math");
 
 const running = () => {
@@ -8,16 +8,19 @@ const running = () => {
 };
 
 const createWorld = () => {
+    const screen = {
+        WIDTH: 900,
+        HEIGHT: 900,
+        TITLE: "Maze",
+        FPS: 10,
+    };
+    const map = { ROWS: 23, COLS: 23, gap: 80 }; //change thickness to border
+    const gameState = { isGameOver: false, time: 0 };
+
     return {
-        screen: {
-            WIDTH: 900,
-            HEIGHT: 900,
-            TITLE: "Maze",
-            FPS: 10,
-        },
-        map: { ROWS: 27, COLS: 27, gap: 80, thickness: 5 }, //change thickness to border
-        isGameOver: false,
-        time: 0,
+        screen,
+        map,
+        gameState,
     };
 };
 
@@ -28,8 +31,8 @@ const setup = () => {
 
     world.map.size = Math.ceil((WIDTH - gap * 2) / ROWS);
     world.map.maze = maze.generateMaze(maze.generateMap(ROWS, COLS));
-    console.table(world.map.maze.mazeMap);
-    world.player = p.getPlayer(world.map);
+    // world.player = p.getPlayer(world.map);
+    world.player = createPlayer(world.map);
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(world.screen.WIDTH, world.screen.HEIGHT, world.screen.TITLE);
@@ -40,26 +43,30 @@ const setup = () => {
 
 const update = (world) => {
     const { y, x } = world.map.maze.end;
-    const { grid } = world.player;
+    const { player } = world;
 
     if (!world.isGameOver) {
         if (r.IsKeyDown(r.KEY_UP)) {
-            p.moveUpwards(world.player, world.map);
+            // p.moveUpwards(world.player, world.map);
+            player.moveUp();
         }
 
         if (r.IsKeyDown(r.KEY_DOWN)) {
-            p.moveDownwards(world.player, world.map);
+            // p.moveDownwards(world.player, world.map);
+            player.moveDown();
         }
 
         if (r.IsKeyDown(r.KEY_RIGHT)) {
-            p.moveRight(world.player, world.map);
+            // p.moveRight(world.player, world.map);
+            player.moveRight();
         }
 
         if (r.IsKeyDown(r.KEY_LEFT)) {
-            p.moveLeft(world.player, world.map);
+            // p.moveLeft(world.player, world.map);
+            player.moveLeft();
         }
 
-        if (math.isEqual({ y: grid.y, x: grid.x }, { y, x })) {
+        if (math.isEqual(player.getGridPosition(), { y, x })) {
             world.isGameOver = true;
         }
         world.time = r.GetTime();
@@ -71,7 +78,8 @@ const draw = (world) => {
     r.ClearBackground(r.WHITE);
 
     maze.drawMaze(world.map);
-    p.drawPlayer(world.player);
+    // p.drawPlayer(world.player);
+    world.player.draw();
     r.DrawText(`TIME: ${world.time.toFixed(2)}`, 750, 20, 20, r.RED);
 
     if (world.isGameOver) {
