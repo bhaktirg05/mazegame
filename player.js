@@ -1,6 +1,9 @@
 const r = require("raylib");
 
-const createPlayer = function (maze, startPos, { size, gap }) {
+const createPlayer = function (
+    { mazeMap: maze, start: startPos },
+    { size, gap },
+) {
     const pos = { x: gap - size, y: gap + startPos.y * size };
     const width = size;
     const height = size;

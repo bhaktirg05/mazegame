@@ -155,6 +155,23 @@ const generateMazePath = function (map) {
     return newMap;
 };
 
+const createMaze = function (config) {
+    const maze = generateMaze(config.ROWS, config.COLS);
+
+    return {
+        getMaze: function () {
+            return maze;
+        },
+        draw: function () {
+            for (let y = 0; y < maze.mazeMap.length; y++) {
+                for (let x = 0; x < maze.mazeMap.length; x++) {
+                    const obj = getObject(y, x, maze.mazeMap, config);
+                    r.DrawRectangleRec(obj.rec, obj.color);
+                }
+            }
+        },
+    };
+};
 const generateMaze = (ROWS, COLS) => {
     const mazeMap = generateMazePath(generateMap(ROWS, COLS));
     const { randomStart, randomEnd } = getStartAndEndPoint(mazeMap);
@@ -191,4 +208,5 @@ module.exports = {
     generateMap,
     drawMaze,
     generateMaze,
+    createMaze,
 };
