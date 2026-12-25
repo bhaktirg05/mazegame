@@ -48,11 +48,5 @@ const createPlayer = function (
 };
 
 module.exports = {
-    // getPlayer,
-    // drawPlayer,
-    // moveUpwards,
-    // moveDownwards,
-    // moveRight,
-    // moveLeft,
     createPlayer,
 };

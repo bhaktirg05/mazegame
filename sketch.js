@@ -17,7 +17,6 @@ const createWorld = () => {
     const config = { ROWS: 17, COLS: 17, gap: 80 };
     const gameState = { isGameOver: false, time: 0 };
     config.size = Math.ceil((screen.WIDTH - config.gap * 2) / config.ROWS);
-    // const maze = m.generateMaze(config.ROWS, config.COLS);
     const maze = createMaze(config);
     const player = createPlayer(maze.getMaze(), config);
 
@@ -42,7 +41,6 @@ const setup = () => {
 };
 
 const update = (world) => {
-    // const { y, x } = world.maze.end;
     const { y, x } = world.maze.getMaze().end;
     const { player } = world;
     if (world.isGameOver) return;
