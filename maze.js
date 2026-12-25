@@ -155,8 +155,8 @@ const generateMazePath = function (map) {
     return newMap;
 };
 
-const generateMaze = (map) => {
-    const mazeMap = generateMazePath(map);
+const generateMaze = (ROWS, COLS) => {
+    const mazeMap = generateMazePath(generateMap(ROWS, COLS));
     const { randomStart, randomEnd } = getStartAndEndPoint(mazeMap);
 
     return {
@@ -170,19 +170,18 @@ const chooseColor = (maze, i, j) => {
     return maze[i][j] === 1 ? r.WHITE : r.DARKPURPLE;
 };
 
-const getObject = (row, col, map) => {
-    const x = map.gap + col * map.size;
-    const y = map.gap + row * map.size;
-    const color = chooseColor(map.maze.mazeMap, row, col);
-    const size = map.size;
+const getObject = (row, col, maze, { size, gap }) => {
+    const x = gap + col * size;
+    const y = gap + row * size;
+    const color = chooseColor(maze, row, col);
 
     return { rec: { x, y, width: size, height: size }, color };
 };
 
-const drawMaze = (map) => {
-    for (let y = 0; y < map.ROWS; y++) {
-        for (let x = 0; x < map.COLS; x++) {
-            const obj = getObject(y, x, map);
+const drawMaze = ({ mazeMap }, config) => {
+    for (let y = 0; y < mazeMap.length; y++) {
+        for (let x = 0; x < mazeMap.length; x++) {
+            const obj = getObject(y, x, mazeMap, config);
             r.DrawRectangleRec(obj.rec, obj.color);
         }
     }

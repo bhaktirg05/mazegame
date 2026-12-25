@@ -1,5 +1,5 @@
 const r = require("raylib");
-const maze = require("./maze");
+const m = require("./maze");
 const { createPlayer } = require("./player");
 const math = require("./math");
 
@@ -12,73 +12,101 @@ const createWorld = () => {
         WIDTH: 900,
         HEIGHT: 900,
         TITLE: "Maze",
-        FPS: 10,
+        FPS: 60,
     };
-    const map = { ROWS: 23, COLS: 23, gap: 80 }; //change thickness to border
+    const config = { ROWS: 53, COLS: 53, gap: 80 };
     const gameState = { isGameOver: false, time: 0 };
+    config.size = Math.ceil((screen.WIDTH - config.gap * 2) / config.ROWS);
+    const maze = m.generateMaze(config.ROWS, config.COLS);
+    const player = createPlayer(maze.mazeMap, maze.start, config);
+    const key = {
+        [r.KEY_UP]: player.moveUp,
+        [r.KEY_DOWN]: player.moveDown,
+        [r.KEY_RIGHT]: player.moveRight,
+        [r.KEY_LEFT]: player.moveLeft,
+    };
+    // const key = {
+    //     265: player.moveUp,
+    //     264: player.moveDown,
+    //     262: player.moveRight,
+    //     263: player.moveLeft,
+    // };
 
     return {
         screen,
-        map,
+        config,
         gameState,
+        maze,
+        player,
+        key,
     };
 };
 
 const setup = () => {
     const world = createWorld();
-    const { WIDTH } = world.screen;
-    const { ROWS, COLS, gap } = world.map;
-
-    world.map.size = Math.ceil((WIDTH - gap * 2) / ROWS);
-    world.map.maze = maze.generateMaze(maze.generateMap(ROWS, COLS));
-    // world.player = p.getPlayer(world.map);
-    world.player = createPlayer(world.map);
+    const { WIDTH, HEIGHT, TITLE, FPS } = world.screen;
 
     r.SetTraceLogLevel(r.LOG_NONE);
-    r.InitWindow(world.screen.WIDTH, world.screen.HEIGHT, world.screen.TITLE);
-    r.SetTargetFPS(world.screen.FPS);
+    r.InitWindow(WIDTH, HEIGHT, TITLE);
+    r.SetTargetFPS(FPS);
 
     return world;
 };
 
 const update = (world) => {
-    const { y, x } = world.map.maze.end;
+    const { y, x } = world.maze.end;
     const { player } = world;
+    if (world.isGameOver) return;
 
-    if (!world.isGameOver) {
-        if (r.IsKeyDown(r.KEY_UP)) {
-            // p.moveUpwards(world.player, world.map);
-            player.moveUp();
-        }
+    // if (!world.isGameOver) {
+    // const keyPressed = r.IsKeyDown(); //r.GetKeyPressed();
+    // console.log(keyPressed);
+    // if (r.IsKeyDown(keyPressed)) {
+    //     console.log("YES");
+    // }
 
-        if (r.IsKeyDown(r.KEY_DOWN)) {
-            // p.moveDownwards(world.player, world.map);
-            player.moveDown();
-        }
+    // if (keyPressed !== 0 && keyPressed in world.key) {
+    //     console.log("Yes");
 
-        if (r.IsKeyDown(r.KEY_RIGHT)) {
-            // p.moveRight(world.player, world.map);
-            player.moveRight();
-        }
+    //     world.key[keyPressed]();
+    // }
+    // if()
+    const keyDown = Object.keys(world.key).filter((key) =>
+        r.IsKeyDown(Number(key)),
+    );
+    console.log(keyDown);
 
-        if (r.IsKeyDown(r.KEY_LEFT)) {
-            // p.moveLeft(world.player, world.map);
-            player.moveLeft();
-        }
+    // world.key[keyDown]();
 
-        if (math.isEqual(player.getGridPosition(), { y, x })) {
-            world.isGameOver = true;
-        }
-        world.time = r.GetTime();
+    // .forEach((key) => world.key[key]());
+    // if (r.IsKeyDown(r.KEY_UP)) {
+    //     player.moveUp();
+    // }
+
+    // if (r.IsKeyDown(r.KEY_DOWN)) {
+    //     player.moveDown();
+    // }
+
+    // if (r.IsKeyDown(r.KEY_RIGHT)) {
+    //     player.moveRight();
+    // }
+
+    // if (r.IsKeyDown(r.KEY_LEFT)) {
+    //     player.moveLeft();
+    // }
+
+    if (math.isEqual(player.getGridPosition(), { y, x })) {
+        world.isGameOver = true;
     }
+    world.time = r.GetTime();
+    // }
 };
 
 const draw = (world) => {
     r.BeginDrawing();
     r.ClearBackground(r.WHITE);
 
-    maze.drawMaze(world.map);
-    // p.drawPlayer(world.player);
+    m.drawMaze(world.maze, world.config);
     world.player.draw();
     r.DrawText(`TIME: ${world.time.toFixed(2)}`, 750, 20, 20, r.RED);
 
